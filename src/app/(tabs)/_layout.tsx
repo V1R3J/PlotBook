@@ -2,7 +2,7 @@ import { Tabs } from "expo-router";
 import { Pressable, View, useColorScheme } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
-import { BookmarkSimple, House, MagnifyingGlass, User, type Icon } from "phosphor-react-native";
+import { BookmarkSimple, House, Compass, User, type Icon } from "phosphor-react-native";
 
 // Theme colors from tailwind.config.js (inline styles can't use className here)
 const COLORS = {
@@ -99,7 +99,7 @@ const _layout = () => {
       />
       <Tabs.Screen
         name="search"
-        options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={MagnifyingGlass} focused={focused} weight="bold" /> }}
+        options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={Compass} focused={focused} weight="bold" /> }}
       />
       <Tabs.Screen
         name="saved"
