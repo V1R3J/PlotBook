@@ -1,29 +1,42 @@
 import Layout from "@/components/layout";
 import MovieCard from "@/components/MovieCard";
+import SearchBar from "@/components/SearchBar";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Text } from "react-native";
 import { fetchMovies } from "../../../services/api";
 import useFetch from "../../../services/useFetch";
 
-const COLUMNS = 3;
+const COLUMNS = 2; // Two per row for bigger posters
 const PADDING = 16; // Space on the left and right of the list
-const GAP = 12; // Space between columns
 
-// Home screen: title, then movie cards in a 3-column grid
+// Home screen: search bar, title, then movie cards in a 2-column grid
 export default function Index() {
+  const [query, setQuery] = useState(""); // Already debounced and trimmed by SearchBar
+
+  // autofetch is off because the effect below handles the first load too
   const {
     data: movies,
     loading: moviesLoading,
     error: moviesError,
-  } = useFetch(() => fetchMovies({ query: "" }));
+    refetch,
+  } = useFetch(() => fetchMovies({ query }), false);
+
+  // Fetch on mount and whenever the (debounced) query changes
+  useEffect(() => {
+    refetch();
+  }, [query]);
 
   return (
     <Layout>
-      {/* Title shows first, before loading, error or list */}
+      <SearchBar onChangeText={setQuery} />
+
+      {/* Title switches while searching */}
       <Text className="px-4 pb-2 pt-4 text-lg font-bold text-ink dark:text-ink-dark">
-        Latest Movies
+        {query ? "Search Results" : "Latest Movies"}
       </Text>
 
-      {moviesLoading ? (
+      {moviesLoading && !movies ? (
+        // Spinner only on the very first load; later updates keep the old list visible
         <ActivityIndicator size="large" className="mt-10 self-center" />
       ) : moviesError ? (
         <Text className="p-4 text-accent dark:text-accent-dark">
@@ -35,7 +48,14 @@ export default function Index() {
           keyExtractor={(item) => item.id.toString()}
           numColumns={COLUMNS}
           renderItem={({ item }) => <MovieCard {...item} />}
-          columnWrapperStyle={{ gap: GAP, marginBottom: 16 }}
+          keyboardShouldPersistTaps="handled" // Cards stay tappable while the keyboard is open
+          // Spreads the two cards across the row with an even gap between them
+          columnWrapperStyle={{ justifyContent: "space-between", marginBottom: 20 }}
+          ListEmptyComponent={
+            <Text className="mt-10 text-center text-muted dark:text-muted-dark">
+              No movies found
+            </Text>
+          }
           // Side padding for the grid, bottom padding to clear the floating tab bar
           contentContainerStyle={{
             paddingHorizontal: PADDING,
