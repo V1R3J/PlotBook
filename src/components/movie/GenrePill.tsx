@@ -45,6 +45,16 @@ const GENRE_ICONS: Record<number, Icon> = {
   53: BooksIcon, // Thriller
   10752: ShieldIcon, // War
   37: SwordIcon, // Western
+
+  // TV-only genres
+  10759: LightningIcon, // Action & Adventure
+  10762: SmileyIcon, // Kids
+  10763: TelevisionIcon, // News
+  10764: UsersThreeIcon, // Reality
+  10765: AlienIcon, // Sci-Fi & Fantasy
+  10766: HeartIcon, // Soap
+  10767: MusicNotesIcon, // Talk
+  10768: ShieldIcon, // War & Politics
 };
 
 const GenrePill = ({ id, name }: { id: number; name: string }) => {

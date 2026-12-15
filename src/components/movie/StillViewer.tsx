@@ -1,11 +1,9 @@
 import { File, Paths } from "expo-file-system";
-import * as MediaLibrary from "expo-media-library/legacy";
 import { CheckIcon, DownloadSimpleIcon, XIcon } from "phosphor-react-native";
 import { useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
-  Image,
   Modal,
   Pressable,
   Text,
@@ -13,6 +11,10 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { saveImageToGallery } from "../../../services/gallery";
+import ZoomableImage from "./ZoomableImage";
+
+const IMAGE = "https://image.tmdb.org/t/p";
 
 interface Props {
   paths: string[]; // TMDB file paths
@@ -20,11 +22,12 @@ interface Props {
   onClose: () => void;
 }
 
-// Fullscreen, swipeable stills with a save-to-gallery button
+// Fullscreen stills: swipe to change image, pinch or double-tap to zoom, plus a save-to-gallery button
 const StillViewer = ({ paths, startIndex, onClose }: Props) => {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(startIndex);
+  const [swipeLocked, setSwipeLocked] = useState(false); // Swiping between images pauses while zoomed
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string[]>([]);
   const [message, setMessage] = useState("");
@@ -38,24 +41,22 @@ const StillViewer = ({ paths, startIndex, onClose }: Props) => {
       setSaving(true);
       setMessage("");
 
-      const permission = await MediaLibrary.requestPermissionsAsync(true, ["photo"]);
-      if (!permission.granted) {
-        setMessage("Allow photo access to save stills.");
-        return;
-      }
-
       const file = await File.downloadFileAsync(
-        `https://image.tmdb.org/t/p/original${current}`,
+        `${IMAGE}/original${current}`,
         new File(Paths.cache, current.replace("/", "")),
         { idempotent: true }, // Overwrite if it was downloaded before
       );
-      await MediaLibrary.saveToLibraryAsync(file.uri);
+      await saveImageToGallery(file.uri);
 
       setSaved((list) => [...list, current]);
       setMessage("Saved to your gallery");
     } catch (error) {
       console.log("[stills] download error:", error);
-      setMessage("Couldn't save the image. Try again.");
+      setMessage(
+        error instanceof Error && error.message === "PERMISSION_DENIED"
+          ? "Allow photo access to save stills."
+          : "Couldn't save the image. Try again.",
+      );
     } finally {
       setSaving(false);
     }
@@ -68,6 +69,7 @@ const StillViewer = ({ paths, startIndex, onClose }: Props) => {
           data={paths}
           horizontal
           pagingEnabled
+          scrollEnabled={!swipeLocked}
           showsHorizontalScrollIndicator={false}
           initialScrollIndex={startIndex}
           getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
@@ -77,16 +79,19 @@ const StillViewer = ({ paths, startIndex, onClose }: Props) => {
             setMessage("");
           }}
           renderItem={({ item }) => (
-            <Image
-              source={{ uri: `https://image.tmdb.org/t/p/w1280${item}` }}
-              style={{ width, height }}
-              resizeMode="contain"
+            <ZoomableImage
+              uri={`${IMAGE}/w1280${item}`}
+              hiResUri={`${IMAGE}/original${item}`}
+              width={width}
+              height={height}
+              onLockSwipe={setSwipeLocked}
             />
           )}
         />
 
-        {/* Top bar: close and position */}
+        {/* Top bar: close and position (box-none lets pinches pass through the empty parts) */}
         <View
+          pointerEvents="box-none"
           style={{ top: insets.top + 8 }}
           className="absolute left-4 right-4 flex-row items-center justify-between"
         >
@@ -103,7 +108,11 @@ const StillViewer = ({ paths, startIndex, onClose }: Props) => {
         </View>
 
         {/* Bottom bar: status and download */}
-        <View style={{ bottom: insets.bottom + 24 }} className="absolute left-5 right-5 items-center">
+        <View
+          pointerEvents="box-none"
+          style={{ bottom: insets.bottom + 24 }}
+          className="absolute left-5 right-5 items-center"
+        >
           {message !== "" && <Text className="mb-3 text-sm text-ink-dark">{message}</Text>}
           <Pressable
             onPress={download}

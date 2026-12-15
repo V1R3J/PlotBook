@@ -1,15 +1,15 @@
-import { MagnifyingGlass, X } from "phosphor-react-native";
+import { MagnifyingGlassIcon, XIcon } from "phosphor-react-native";
 import { useColorScheme } from "nativewind";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
 
 // Placeholders that take turns while the bar is empty (add or edit freely)
 const PLACEHOLDERS = [
-  "Search a movie...",
+  "Search movies and series...",
   "Looking for a good cry?",
-  "Try \"Inception\"...",
+  "Try \"Inception\" or \"Dark\"...",
   "Need a plot twist tonight?",
-  "Find your next obsession...",
+  "Find your next binge...",
   "Something cozy to watch?",
   "Heist movies, anyone?",
   "Who directed it again?",
@@ -58,7 +58,7 @@ const SearchBar = ({ onChangeText, delay = 500 }: Props) => {
 
   return (
     <View className="mx-4 mt-4 h-12 flex-row items-center rounded-full border border-line bg-surface px-4 dark:border-line-dark dark:bg-surface-dark">
-      <MagnifyingGlass size={20} color={muted} weight="regular" />
+      <MagnifyingGlassIcon size={20} color={muted} weight="regular" />
 
       <TextInput
         value={text}
@@ -74,7 +74,7 @@ const SearchBar = ({ onChangeText, delay = 500 }: Props) => {
       {/* Clear button appears only when there is text */}
       {text.length > 0 && (
         <Pressable onPress={handleClear} hitSlop={10} accessibilityLabel="Clear search">
-          <X size={18} color={muted} weight="bold" />
+          <XIcon size={18} color={muted} weight="bold" />
         </Pressable>
       )}
     </View>

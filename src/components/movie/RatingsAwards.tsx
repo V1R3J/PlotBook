@@ -62,8 +62,18 @@ const RatingsAwards = ({ imdbId, tmdbRating, tmdbVotes }: Props) => {
       logo: LOGOS.imdb,
     });
   }
-  if (tomatoes) ratings.push({ source: "Rotten Tomatoes", value: tomatoes, logo: LOGOS.rotten });
-  if (metacritic) ratings.push({ source: "Metacritic", value: metacritic, logo: LOGOS.metacritic });
+  if (tomatoes)
+    ratings.push({
+      source: "Rotten Tomatoes",
+      value: tomatoes,
+      logo: LOGOS.rotten,
+    });
+  if (metacritic)
+    ratings.push({
+      source: "Metacritic",
+      value: metacritic,
+      logo: LOGOS.metacritic,
+    });
   if (tmdbVotes > 0) {
     ratings.push({
       source: "TMDB",
@@ -86,21 +96,47 @@ const RatingsAwards = ({ imdbId, tmdbRating, tmdbVotes }: Props) => {
             className="min-w-[46%] flex-1 rounded-xl border border-line bg-surface p-3 dark:border-line-dark dark:bg-surface-dark"
           >
             <View className="flex-row items-center gap-x-2">
-              <Image source={logo} style={{ width: 28, height: 28 }} contentFit="contain" />
-              <Text className="text-sm text-muted dark:text-muted-dark">{source}</Text>
+              <Image
+                source={logo}
+                style={{ width: 24, height: 24 }}
+                contentFit="contain"
+              />
+              {/* flex-1 keeps the label inside the card; long names shrink to fit on one line */}
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+                className="flex-1 text-sm text-muted dark:text-muted-dark"
+              >
+                {source}
+              </Text>
             </View>
-            <Text className="mt-1 text-xl font-bold text-ink dark:text-ink-dark">{value}</Text>
-            {note && <Text className="text-xs text-muted dark:text-muted-dark">{note}</Text>}
+            <Text className="mt-1 text-xl font-bold text-ink dark:text-ink-dark">
+              {value}
+            </Text>
+            {note && (
+              <Text className="text-xs text-muted dark:text-muted-dark">
+                {note}
+              </Text>
+            )}
           </View>
         ))}
       </View>
 
       {hasWon && (
         <View className="mt-3 flex-row items-center gap-x-3 rounded-xl border border-gold bg-surface p-4 dark:border-gold-dark dark:bg-surface-dark">
-          <Image source={LOGOS.award} style={{ width: 44, height: 44 }} contentFit="contain" />
+          <Image
+            source={LOGOS.award}
+            style={{ width: 44, height: 44 }}
+            contentFit="contain"
+          />
           <View className="flex-1">
-            <Text className="text-base font-semibold text-ink dark:text-ink-dark">Awards</Text>
-            <Text className="mt-0.5 text-base text-muted dark:text-muted-dark">{awards}</Text>
+            <Text className="text-base font-semibold text-ink dark:text-ink-dark">
+              Awards
+            </Text>
+            <Text className="mt-0.5 text-base text-muted dark:text-muted-dark">
+              {awards}
+            </Text>
           </View>
         </View>
       )}
